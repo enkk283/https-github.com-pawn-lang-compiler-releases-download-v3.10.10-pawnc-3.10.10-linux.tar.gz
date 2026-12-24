@@ -1,0 +1,23 @@
+name: build
+on: [push, workflow_dispatch]
+jobs:
+  amx:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup
+        run: |
+          sudo dpkg --add-architecture i386
+          sudo apt-get update
+          sudo apt-get install -y libc6:i386 libstdc++6:i386
+          curl -fsSL https://github.com/pawn-lang/compiler/releases/download/v3.10.10/pawnc-3.10.10-linux.tar.gz | tar xz
+          git clone --depth 1 https://github.com/pawn-lang/samp-stdlib
+          git clone --depth 1 https://github.com/pawn-lang/pawn-stdlib
+      - name: Compile
+        run: |
+          DIR="$PWD/pawnc-3.10.10-linux"
+          LD_LIBRARY_PATH="$DIR/lib" "$DIR/bin/pawncc" advent.pwn -isamp-stdlib -ipawn-stdlib "-;+" "-(+" -d1 -oadvent.amx
+      - uses: actions/upload-artifact@v4
+        with:
+          name: advent-amx
+          path: advent.amx
